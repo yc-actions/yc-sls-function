@@ -30,3 +30,5 @@ MD013:
 # what is actually written.
 MD029:
     style: ordered
+MD024:
+    siblings_only: true
