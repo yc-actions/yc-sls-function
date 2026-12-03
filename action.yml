@@ -33,6 +33,12 @@ inputs:
         description: 'Object Storage mounts. Multiline. Short syntax: <bucket>:<mount-point>[:<prefix>][:ro]'
         required: false
         default: ''
+    metadata-options:
+        description:
+            'Metadata service options. Multiline. Pattern: <option>=<enabled|disabled>. Options: gce-http-endpoint,
+            aws-v1-http-endpoint. Unset options keep the platform default.'
+        default: ''
+        required: false
     runtime:
         description: 'Runtime for function.'
         default: ''

@@ -86,7 +86,8 @@ export async function createFunctionVersion(
                 logGroupId: inputs.logsGroupId,
                 minLevel: inputs.logLevel
             },
-            asyncInvocationConfig: await createAsyncInvocationConfig(session, inputs)
+            asyncInvocationConfig: await createAsyncInvocationConfig(session, inputs),
+            metadataOptions: inputs.metadataOptions
         })
 
         // Add mounts if provided

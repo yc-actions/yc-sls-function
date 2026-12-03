@@ -129,6 +129,31 @@ mount:bucket/prefix:ro
           mount:bucket/prefix:ro
 ```
 
+### Metadata Options
+
+By default, code running in a function can reach the metadata service at `169.254.169.254` and read the IAM token of the
+function's service account. If the function runs untrusted code, disable the metadata endpoints with the
+`metadata-options` input. Each line should be in the form:
+
+```text
+<option>=<enabled|disabled>
+```
+
+- `gce-http-endpoint`: GCE-flavored metadata (`/computeMetadata/v1/...`).
+- `aws-v1-http-endpoint`: AWS-flavored metadata (IMDSv1).
+
+Options you leave out keep the platform default. See the
+[Yandex Cloud docs](https://yandex.cloud/en/docs/functions/operations/function/metadata-options) for details.
+
+```yaml
+- name: Deploy Function without metadata service access
+  uses: yc-actions/yc-sls-function@v5
+  with:
+      metadata-options: |
+          gce-http-endpoint=disabled
+          aws-v1-http-endpoint=disabled
+```
+
 ### Authorization
 
 One of `yc-sa-json-credentials`, `yc-iam-token` or `yc-sa-id` should be provided depending on the authentication method

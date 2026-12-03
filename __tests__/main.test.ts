@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { ServiceAccount } from '@yandex-cloud/nodejs-sdk/dist/generated/yandex/cloud/iam/v1/service_account'
 import { Function } from '@yandex-cloud/nodejs-sdk/dist/generated/yandex/cloud/serverless/functions/v1/function'
+import { MetadataOption } from '@yandex-cloud/nodejs-sdk/dist/generated/yandex/cloud/serverless/functions/v1/function'
 import { Version_Status } from '@yandex-cloud/nodejs-sdk/dist/generated/yandex/cloud/lockbox/v1/secret'
 
 import * as core from '../__fixtures__/core.js'
@@ -232,6 +233,37 @@ describe('action', () => {
         expect(core.setOutput).toHaveBeenCalledWith('time', expect.any(String))
         expect(core.setFailed).not.toHaveBeenCalled()
         expect(FunctionServiceMock.create).not.toHaveBeenCalled()
+    })
+
+    it('should pass metadata options to the new version', async () => {
+        setupMockInputs({
+            ...requiredInputs,
+            ...ycSaJsonCredentials,
+            'metadata-options': 'gce-http-endpoint=disabled\naws-v1-http-endpoint=disabled'
+        })
+
+        await run()
+
+        expect(core.setFailed).not.toHaveBeenCalled()
+        expect(FunctionServiceMock.createVersion).toHaveBeenCalledWith(
+            expect.objectContaining({
+                metadataOptions: {
+                    gceHttpEndpoint: MetadataOption.DISABLED,
+                    awsV1HttpEndpoint: MetadataOption.DISABLED
+                }
+            })
+        )
+    })
+
+    it('should fail before deploying on an invalid metadata option', async () => {
+        setupMockInputs({ ...requiredInputs, ...ycSaJsonCredentials, 'metadata-options': 'gce-http-endpoint=off' })
+
+        await run()
+
+        expect(core.setFailed).toHaveBeenCalledWith(
+            expect.objectContaining({ message: expect.stringContaining('Invalid metadata option') })
+        )
+        expect(FunctionServiceMock.createVersion).not.toHaveBeenCalled()
     })
 
     it('should resolve service account id from name', async () => {
