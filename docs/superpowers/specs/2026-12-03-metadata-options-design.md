@@ -67,6 +67,8 @@ parseMetadataOptions(lines: string[]): MetadataOptions | undefined
 - Trim each line and split it at the first `=`. Trim both the key and the value.
 - Map keys as follows: `gce-http-endpoint` to `gceHttpEndpoint`, `aws-v1-http-endpoint` to `awsV1HttpEndpoint`.
 - Match values case-insensitively: `enabled` becomes `MetadataOption.ENABLED`, `disabled` becomes `MetadataOption.DISABLED`.
+  YAML-style booleans are accepted as aliases: `true`/`yes`/`on` mean enabled, `false`/`no`/`off` mean disabled. The
+  single-letter `y`/`n` from YAML 1.1 are rejected, because they are easy to mistype.
 - Leave an option that has no line at `MetadataOption.METADATA_OPTION_UNSPECIFIED`, which means
   the platform default.
 - If a key appears more than once, the last line wins.

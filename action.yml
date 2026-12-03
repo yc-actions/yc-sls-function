@@ -36,7 +36,8 @@ inputs:
     metadata-options:
         description:
             'Metadata service options. Multiline. Pattern: <option>=<enabled|disabled>. Options: gce-http-endpoint,
-            aws-v1-http-endpoint. Unset options keep the platform default.'
+            aws-v1-http-endpoint. Values also accept true/false, yes/no, on/off. Unset options keep the platform
+            default.'
         default: ''
         required: false
     runtime:

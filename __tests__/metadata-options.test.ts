@@ -22,6 +22,17 @@ test('matches values case-insensitively and trims whitespace', () => {
     })
 })
 
+test.each([
+    ['true', ENABLED],
+    ['yes', ENABLED],
+    ['On', ENABLED],
+    ['false', DISABLED],
+    ['NO', DISABLED],
+    ['off', DISABLED]
+])('accepts YAML-style boolean "%s"', (value, expected) => {
+    expect(parseMetadataOptions([`gce-http-endpoint=${value}`])?.gceHttpEndpoint).toBe(expected)
+})
+
 test('leaves an option without a line unspecified', () => {
     expect(parseMetadataOptions(['aws-v1-http-endpoint=disabled'])).toEqual({
         gceHttpEndpoint: METADATA_OPTION_UNSPECIFIED,
@@ -38,7 +49,8 @@ test('lets the last line win for a duplicate key', () => {
 
 test.each([
     'unknown-endpoint=disabled',
-    'gce-http-endpoint=off',
+    'gce-http-endpoint=maybe',
+    'gce-http-endpoint=y',
     'gce-http-endpoint',
     'gce-http-endpoint=',
     'gce-http-endpoint=disabled=x',

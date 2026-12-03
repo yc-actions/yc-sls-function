@@ -256,7 +256,7 @@ describe('action', () => {
     })
 
     it('should fail before deploying on an invalid metadata option', async () => {
-        setupMockInputs({ ...requiredInputs, ...ycSaJsonCredentials, 'metadata-options': 'gce-http-endpoint=off' })
+        setupMockInputs({ ...requiredInputs, ...ycSaJsonCredentials, 'metadata-options': 'gce-http-endpoint=maybe' })
 
         await run()
 

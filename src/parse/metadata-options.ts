@@ -17,14 +17,15 @@ const KEYS = new Map<string, keyof MetadataOptions>([
 ])
 
 const VALUES = new Map<string, MetadataOption>([
-    ['enabled', MetadataOption.ENABLED],
-    ['disabled', MetadataOption.DISABLED]
+    ...['enabled', 'true', 'yes', 'on'].map(v => [v, MetadataOption.ENABLED] as const),
+    ...['disabled', 'false', 'no', 'off'].map(v => [v, MetadataOption.DISABLED] as const)
 ])
 
 /**
  * Parses metadata service options from input lines.
  *
- * @param lines - Array of strings in format: `<option>=<enabled|disabled>`
+ * @param lines - Array of strings in format: `<option>=<enabled|disabled>`; values are case-insensitive
+ *   and YAML-style booleans `true|yes|on` / `false|no|off` are accepted too
  * @returns MetadataOptions, or undefined when no lines are given (platform default)
  * @throws {Error} If a line has no '=', an unknown option, or an unknown value
  *
@@ -49,7 +50,7 @@ export function parseMetadataOptions(lines: string[]): MetadataOptions | undefin
         const option = VALUES.get(value.trim().toLowerCase())
         if (field === undefined || option === undefined) {
             throw new Error(
-                `Invalid metadata option: "${line}". Expected <gce-http-endpoint|aws-v1-http-endpoint>=<enabled|disabled>`
+                `Invalid metadata option: "${line}". Expected <gce-http-endpoint|aws-v1-http-endpoint>=<enabled|disabled|true|false|yes|no|on|off>`
             )
         }
         options[field] = option

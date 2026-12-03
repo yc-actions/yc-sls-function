@@ -142,7 +142,8 @@ function's service account. If the function runs untrusted code, disable the met
 - `gce-http-endpoint`: GCE-flavored metadata (`/computeMetadata/v1/...`).
 - `aws-v1-http-endpoint`: AWS-flavored metadata (IMDSv1).
 
-Options you leave out keep the platform default. See the
+Values are case-insensitive. YAML-style booleans work too: `true`/`yes`/`on` mean `enabled`, `false`/`no`/`off` mean
+`disabled`. Options you leave out keep the platform default. See the
 [Yandex Cloud docs](https://yandex.cloud/en/docs/functions/operations/function/metadata-options) for details.
 
 ```yaml

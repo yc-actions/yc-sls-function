@@ -141229,13 +141229,14 @@ const KEYS = new Map([
     ['aws-v1-http-endpoint', 'awsV1HttpEndpoint']
 ]);
 const VALUES = new Map([
-    ['enabled', _functionExports.MetadataOption.ENABLED],
-    ['disabled', _functionExports.MetadataOption.DISABLED]
+    ...['enabled', 'true', 'yes', 'on'].map(v => [v, _functionExports.MetadataOption.ENABLED]),
+    ...['disabled', 'false', 'no', 'off'].map(v => [v, _functionExports.MetadataOption.DISABLED])
 ]);
 /**
  * Parses metadata service options from input lines.
  *
- * @param lines - Array of strings in format: `<option>=<enabled|disabled>`
+ * @param lines - Array of strings in format: `<option>=<enabled|disabled>`; values are case-insensitive
+ *   and YAML-style booleans `true|yes|on` / `false|no|off` are accepted too
  * @returns MetadataOptions, or undefined when no lines are given (platform default)
  * @throws {Error} If a line has no '=', an unknown option, or an unknown value
  *
@@ -141259,7 +141260,7 @@ function parseMetadataOptions(lines) {
         const field = KEYS.get(key.trim());
         const option = VALUES.get(value.trim().toLowerCase());
         if (field === undefined || option === undefined) {
-            throw new Error(`Invalid metadata option: "${line}". Expected <gce-http-endpoint|aws-v1-http-endpoint>=<enabled|disabled>`);
+            throw new Error(`Invalid metadata option: "${line}". Expected <gce-http-endpoint|aws-v1-http-endpoint>=<enabled|disabled|true|false|yes|no|on|off>`);
         }
         options[field] = option;
     }
