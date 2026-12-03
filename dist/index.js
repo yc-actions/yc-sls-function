@@ -141218,6 +141218,56 @@ const parseLogLevel = (levelKey) => {
 };
 
 /**
+ * Parser for function version metadata service options.
+ *
+ * Converts `<option>=<enabled|disabled>` lines to MetadataOptions.
+ *
+ * @module
+ */
+const KEYS = new Map([
+    ['gce-http-endpoint', 'gceHttpEndpoint'],
+    ['aws-v1-http-endpoint', 'awsV1HttpEndpoint']
+]);
+const VALUES = new Map([
+    ...['enabled', 'true', 'yes', 'on'].map(v => [v, _functionExports.MetadataOption.ENABLED]),
+    ...['disabled', 'false', 'no', 'off'].map(v => [v, _functionExports.MetadataOption.DISABLED])
+]);
+/**
+ * Parses metadata service options from input lines.
+ *
+ * @param lines - Array of strings in format: `<option>=<enabled|disabled>`; values are case-insensitive
+ *   and YAML-style booleans `true|yes|on` / `false|no|off` are accepted too
+ * @returns MetadataOptions, or undefined when no lines are given (platform default)
+ * @throws {Error} If a line has no '=', an unknown option, or an unknown value
+ *
+ * @example
+ * parseMetadataOptions(['gce-http-endpoint=disabled'])
+ * // Returns: { gceHttpEndpoint: DISABLED, awsV1HttpEndpoint: METADATA_OPTION_UNSPECIFIED }
+ *
+ * @remarks
+ * Options without a line stay METADATA_OPTION_UNSPECIFIED, i.e. the platform default.
+ */
+function parseMetadataOptions(lines) {
+    if (lines.length === 0) {
+        return undefined;
+    }
+    const options = {
+        gceHttpEndpoint: _functionExports.MetadataOption.METADATA_OPTION_UNSPECIFIED,
+        awsV1HttpEndpoint: _functionExports.MetadataOption.METADATA_OPTION_UNSPECIFIED
+    };
+    for (const line of lines) {
+        const [key, value = ''] = line.split(/=(.*)/s);
+        const field = KEYS.get(key.trim());
+        const option = VALUES.get(value.trim().toLowerCase());
+        if (field === undefined || option === undefined) {
+            throw new Error(`Invalid metadata option: "${line}". Expected <gce-http-endpoint|aws-v1-http-endpoint>=<enabled|disabled|true|false|yes|no|on|off>`);
+        }
+        options[field] = option;
+    }
+    return options;
+}
+
+/**
  * Parser for memory size specifications.
  *
  * Converts human-readable memory strings (e.g., '128Mb', '1Gb') to bytes.
@@ -141328,7 +141378,8 @@ function readInputs() {
         asyncFailureSaId: getInput('async-failure-sa-id', { required: false }),
         asyncSuccessSaName: getInput('async-success-sa-name', { required: false }),
         asyncFailureSaName: getInput('async-failure-sa-name', { required: false }),
-        mounts: getMultilineInput('mounts', { required: false })
+        mounts: getMultilineInput('mounts', { required: false }),
+        metadataOptions: parseMetadataOptions(getMultilineInput('metadata-options', { required: false }))
     };
 }
 
@@ -176768,7 +176819,8 @@ async function createFunctionVersion(session, functionId, fileContents, bucketOb
                 logGroupId: inputs.logsGroupId,
                 minLevel: inputs.logLevel
             },
-            asyncInvocationConfig: await createAsyncInvocationConfig(session, inputs)
+            asyncInvocationConfig: await createAsyncInvocationConfig(session, inputs),
+            metadataOptions: inputs.metadataOptions
         });
         // Add mounts if provided
         if (inputs.mounts && inputs.mounts.length > 0) {

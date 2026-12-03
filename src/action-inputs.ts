@@ -1,5 +1,6 @@
 import { getBooleanInput, getInput, getMultilineInput } from '@actions/core'
-import { parseLogLevel, parseMemory } from './parse/index.js'
+import { MetadataOptions } from '@yandex-cloud/nodejs-sdk/dist/generated/yandex/cloud/serverless/functions/v1/function'
+import { parseLogLevel, parseMemory, parseMetadataOptions } from './parse/index.js'
 
 /**
  * Complete configuration for Yandex Cloud Serverless Function deployment.
@@ -70,6 +71,8 @@ export type ActionInputs = {
 
     /** Object Storage mount points in format: `<mount>:<bucket>[/<prefix>][:ro]` (multiline) */
     mounts?: string[]
+    /** Metadata service options; undefined keeps the platform default */
+    metadataOptions?: MetadataOptions
 
     /** Enable async invocation configuration */
     async: boolean
@@ -140,6 +143,7 @@ export function readInputs(): ActionInputs {
         asyncFailureSaId: getInput('async-failure-sa-id', { required: false }),
         asyncSuccessSaName: getInput('async-success-sa-name', { required: false }),
         asyncFailureSaName: getInput('async-failure-sa-name', { required: false }),
-        mounts: getMultilineInput('mounts', { required: false })
+        mounts: getMultilineInput('mounts', { required: false }),
+        metadataOptions: parseMetadataOptions(getMultilineInput('metadata-options', { required: false }))
     }
 }
