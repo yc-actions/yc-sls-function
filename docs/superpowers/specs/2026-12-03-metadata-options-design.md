@@ -93,14 +93,18 @@ snapshots (`metadataOptions: undefined`) still match.
   - unknown key throws
   - unknown value throws
   - a line without `=` throws
-- One new entry in `SCENARIOS` in `__tests__/characterization.test.ts` whose `inputs` include
-  `'metadata-options': 'gce-http-endpoint=disabled\naws-v1-http-endpoint=disabled'`. Its new snapshot
-  records the `createVersion` request carrying `metadataOptions`. Existing snapshots stay as they are.
+- Two new cases in `__tests__/main.test.ts`:
+  - With `'metadata-options': 'gce-http-endpoint=disabled\naws-v1-http-endpoint=disabled'`,
+    `createVersion` receives `metadataOptions: { gceHttpEndpoint: DISABLED, awsV1HttpEndpoint: DISABLED }`.
+  - With an invalid line, `setFailed` is called and `createVersion` is not.
+
+  These use explicit assertions rather than a characterization snapshot. A new snapshot is written
+  on its first run, so it cannot fail before the code exists. Existing snapshots stay as they are.
 
 ## Docs and build
 
 - README: add a `### Metadata Options` section after `### Mounts Input Syntax`. It covers the syntax,
   the two options, the default behavior, and an example for untrusted code that disables both
-  endpoints. Add it to the table of contents. (The README has no inputs table, and `action.yml`
-  documents each input.)
+  endpoints. The table of contents only lists top-level sections, so it does not change. (The
+  README has no inputs table, and `action.yml` documents each input.)
 - Rebuild `dist/` with `npm run bundle`.
