@@ -40,11 +40,11 @@
         "@actions/github": "^9.1.1",
         "@grpc/grpc-js": "^1.14.3",
         "@yandex-cloud/nodejs-sdk": "^3.2.0",
-        "archiver": "^7.0.1",
+        "archiver": "^8.0.0",
         "axios": "^1.18.1",
-        "glob": "^13.0.6",
+        "glob": "^14.0.7",
         "long": "5.3.2",
-        "minimatch": "^10.2.6",
+        "minimatch": "^11.0.10",
         "minimist": ">=1.2.8",
         "path-scurry": "^2.0.2",
         "stream-buffers": "^3.0.3"
@@ -59,7 +59,7 @@
         "@rollup/plugin-json": "^6.1.0",
         "@rollup/plugin-node-resolve": "^16.0.3",
         "@rollup/plugin-typescript": "^12.3.1",
-        "@types/archiver": "^7.0.0",
+        "@types/archiver": "^8.0.0",
         "@types/jest": "^30.0.0",
         "@types/node": "^26.6.6",
         "@types/stream-buffers": "^3.0.8",
@@ -81,6 +81,9 @@
         "typescript": "^5.9.3"
     },
     "overrides": {
-        "undici": "^6.28.0"
+        "undici": "^6.28.0",
+        "archiver": {
+            "readdir-glob": "^4.0.0"
+        }
     }
 }

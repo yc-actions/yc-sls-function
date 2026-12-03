@@ -11,7 +11,7 @@
 import { error, getIDToken, getInput, info, setCommandEcho, setFailed, setOutput } from '@actions/core'
 import { errors, Session } from '@yandex-cloud/nodejs-sdk'
 import { SessionConfig } from '@yandex-cloud/nodejs-sdk/dist/types'
-import archiver from 'archiver'
+import { ZipArchive } from 'archiver'
 
 import { ActionInputs, readInputs } from './action-inputs.js'
 import { exchangeToken } from './auth.js'
@@ -74,7 +74,7 @@ export async function run(): Promise<void> {
         const session = new Session(sessionConfig)
         inputs = readInputs()
         info('Function inputs set')
-        const archive = archiver('zip', { zlib: { level: 9 } })
+        const archive = new ZipArchive({ zlib: { level: 9 } })
         const fileContents = await zipSources(inputs, archive)
         info(`Buffer size: ${Buffer.byteLength(fileContents)}b`)
         functionId = await getOrCreateFunctionId(session, inputs)

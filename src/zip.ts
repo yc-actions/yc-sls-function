@@ -6,7 +6,7 @@
  * @module
  */
 
-import archiver from 'archiver'
+import type { Archiver } from 'archiver'
 import { debug, endGroup, info, startGroup } from '@actions/core'
 import { WritableStreamBuffer } from 'stream-buffers'
 import { KB, parseIgnoreGlobPatterns } from './parse/index.js'
@@ -39,12 +39,12 @@ export interface ZipInputs {
  * 4. Logs each added file for debugging
  *
  * @param inputs - Zip configuration with include/exclude patterns
- * @param archive - archiver instance (configured externally)
+ * @param archive - Archiver instance (configured externally)
  * @returns Buffer containing zip archive
  * @throws {Error} If archive creation fails or buffer initialization fails
  *
  * @example
- * const archive = archiver('zip', { zlib: { level: 9 } })
+ * const archive = new ZipArchive({ zlib: { level: 9 } })
  * const buffer = await zipSources({
  *   include: ['**\/*.js', '**\/*.json'],
  *   excludePattern: ['node_modules/**', '*.test.js'],
@@ -55,7 +55,7 @@ export interface ZipInputs {
  * Initial buffer size: 1MB, grows by 1MB increments.
  * Archives relative paths from sourceRoot.
  */
-export async function zipSources(inputs: ZipInputs, archive: archiver.Archiver): Promise<Buffer> {
+export async function zipSources(inputs: ZipInputs, archive: Archiver): Promise<Buffer> {
     startGroup('ZipDirectory')
 
     try {
